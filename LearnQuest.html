@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnQuest 🚀 - Adventure Learning!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+  :root {
+    --primary: #6C63FF; --secondary: #FF6584; --accent: #43E97B;
+    --yellow: #FFD700; --orange: #FF9F43; --blue: #4FC3F7;
+    --purple: #CE93D8; --dark: #1A1A2E; --card: #ffffff;
+    --bg: #F0F4FF; --text: #2D2D5E;
+    --shadow: 0 8px 32px rgba(108,99,255,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  .bg-shapes { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+  .shape { position:absolute; border-radius:50%; opacity:0.08; animation:floatShape 8s infinite ease-in-out; }
+  .shape:nth-child(1){width:200px;height:200px;background:var(--primary);top:10%;left:5%;animation-delay:0s;}
+  .shape:nth-child(2){width:150px;height:150px;background:var(--secondary);top:60%;right:8%;animation-delay:2s;}
+  .shape:nth-child(3){width:100px;height:100px;background:var(--accent);top:30%;right:20%;animation-delay:4s;}
+  .shape:nth-child(4){width:250px;height:250px;background:var(--yellow);bottom:10%;left:30%;animation-delay:1s;}
+  @keyframes floatShape{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-30px) rotate(10deg)}}
+  .page{display:none;min-height:100vh;position:relative;z-index:1;}
+  .page.active{display:flex;flex-direction:column;align-items:center;}
+  #loginPage{background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);justify-content:center;}
+  .login-container{background:rgba(255,255,255,0.97);border-radius:32px;padding:48px 40px;width:420px;max-width:95vw;box-shadow:0 20px 80px rgba(0,0,0,0.3);text-align:center;animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes popIn{from{transform:scale(0.5) rotate(-5deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+  .login-logo{font-size:72px;margin-bottom:8px;animation:bounce 2s infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .login-title{font-family:'Fredoka One',cursive;font-size:40px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+  .login-subtitle{color:#888;font-size:15px;margin-bottom:32px;font-weight:600;}
+  .demo-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px;}
+  .demo-badge{background:linear-gradient(135deg,var(--primary),var(--blue));color:white;border-radius:20px;padding:6px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.2s;}
+  .demo-badge:hover{transform:scale(1.1);}
+  .input-group{margin-bottom:18px;text-align:left;}
+  .input-group label{font-weight:800;font-size:14px;color:var(--text);margin-bottom:8px;display:block;}
+  .input-group input{width:100%;padding:14px 18px;border:3px solid #E8E8F0;border-radius:16px;font-size:16px;font-family:'Nunito',sans-serif;font-weight:700;transition:all 0.3s;outline:none;background:#F8F8FF;}
+  .input-group input:focus{border-color:var(--primary);background:white;transform:scale(1.02);}
+  .login-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;border:none;border-radius:20px;font-size:20px;font-family:'Fredoka One',cursive;cursor:pointer;transition:all 0.3s;box-shadow:0 8px 24px rgba(108,99,255,0.4);letter-spacing:1px;}
+  .login-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 32px rgba(108,99,255,0.5);}
+  .error-msg{background:#FFE4E4;color:#E53E3E;border-radius:12px;padding:12px;margin-top:16px;font-weight:700;font-size:14px;display:none;}
+  .top-nav{width:100%;background:white;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,0.08);position:sticky;top:0;z-index:100;}
+  .nav-logo{font-family:'Fredoka One',cursive;font-size:26px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .nav-right{display:flex;align-items:center;gap:16px;}
+  .nav-xp{background:linear-gradient(135deg,var(--yellow),var(--orange));color:white;border-radius:20px;padding:6px 16px;font-weight:800;font-size:15px;}
+  .nav-streak{background:linear-gradient(135deg,#FF4757,#FF6B81);color:white;border-radius:20px;padding:6px 16px;font-weight:800;font-size:15px;}
+  .nav-user{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--purple));display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:18px;}
+  .logout-btn{background:none;border:2px solid #ddd;border-radius:12px;padding:6px 14px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;color:#888;font-size:13px;transition:all 0.2s;}
+  .logout-btn:hover{border-color:var(--secondary);color:var(--secondary);}
+  #homePage{padding-top:0;}
+  .home-content{width:100%;max-width:960px;padding:24px 16px;}
+  .welcome-banner{background:linear-gradient(135deg,var(--primary) 0%,var(--secondary) 100%);border-radius:28px;padding:28px 32px;margin-bottom:24px;color:white;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;}
+  .welcome-banner::before{content:'';position:absolute;right:-20px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.1);}
+  .welcome-text h2{font-family:'Fredoka One',cursive;font-size:30px;margin-bottom:4px;}
+  .welcome-text p{font-size:14px;opacity:0.9;font-weight:600;}
+  .welcome-emoji{font-size:80px;animation:wave 2s infinite;}
+  @keyframes wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+  .stats-row{display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap;}
+  .stat-card{flex:1;min-width:110px;background:white;border-radius:20px;padding:18px;text-align:center;box-shadow:var(--shadow);transition:transform 0.3s;}
+  .stat-card:hover{transform:translateY(-5px);}
+  .stat-icon{font-size:30px;margin-bottom:6px;}
+  .stat-value{font-family:'Fredoka One',cursive;font-size:26px;color:var(--primary);}
+  .stat-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;}
+  .section-title{font-family:'Fredoka One',cursive;font-size:26px;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+  .subjects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  .subject-card{border-radius:24px;padding:24px;cursor:pointer;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);color:white;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.15);}
+  .subject-card:hover{transform:translateY(-8px) scale(1.03);}
+  .subject-card.math{background:linear-gradient(135deg,#667eea,#764ba2);}
+  .subject-card.english{background:linear-gradient(135deg,#f093fb,#f5576c);}
+  .subject-card.science{background:linear-gradient(135deg,#43e97b,#38f9d7);}
+  .subject-card::after{content:'';position:absolute;right:-20px;bottom:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.1);}
+  .subject-emoji{font-size:48px;margin-bottom:10px;display:block;}
+  .subject-name{font-family:'Fredoka One',cursive;font-size:22px;margin-bottom:4px;}
+  .subject-desc{font-size:13px;opacity:0.85;font-weight:600;}
+  .subject-progress{margin-top:12px;background:rgba(255,255,255,0.2);border-radius:10px;height:8px;}
+  .subject-progress-fill{height:100%;border-radius:10px;background:rgba(255,255,255,0.9);transition:width 1s;}
+  .subject-xp{margin-top:6px;font-size:12px;font-weight:800;opacity:0.9;}
+  .games-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .game-card{background:white;border-radius:20px;padding:20px 14px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);border:3px solid transparent;position:relative;overflow:hidden;}
+  .game-card:hover{transform:translateY(-6px);border-color:var(--primary);}
+  .game-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(135deg,var(--primary),var(--secondary));}
+  .game-emoji{font-size:38px;margin-bottom:8px;display:block;}
+  .game-name{font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px;}
+  .game-desc{font-size:11px;color:#999;font-weight:600;margin-bottom:8px;}
+  .game-stars{color:var(--yellow);font-size:14px;}
+  .game-badge{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,var(--accent),var(--blue));color:white;border-radius:10px;padding:2px 8px;font-size:10px;font-weight:800;}
+  .badges-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:24px;}
+  .badge-item{text-align:center;background:white;border-radius:16px;padding:14px 8px;box-shadow:var(--shadow);transition:transform 0.3s;}
+  .badge-item:hover{transform:scale(1.1) rotate(5deg);}
+  .badge-item.locked{opacity:0.35;filter:grayscale(1);}
+  .badge-icon{font-size:28px;display:block;margin-bottom:4px;}
+  .badge-name{font-size:10px;font-weight:800;color:var(--text);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+  .modal-overlay.active{display:flex;}
+  .modal-box{background:white;border-radius:32px;width:700px;max-width:96vw;max-height:92vh;overflow-y:auto;padding:32px;animation:modalPop 0.4s cubic-bezier(0.34,1.56,0.64,1);position:relative;}
+  @keyframes modalPop{from{transform:scale(0.5) rotate(-3deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+  .modal-close{position:absolute;top:16px;right:20px;width:36px;height:36px;border-radius:50%;background:#FFE4E4;color:#E53E3E;border:none;font-size:20px;cursor:pointer;font-weight:900;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+  .modal-close:hover{background:#E53E3E;color:white;transform:rotate(90deg);}
+  .modal-title{font-family:'Fredoka One',cursive;font-size:30px;text-align:center;margin-bottom:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .modal-subtitle{text-align:center;color:#888;font-size:14px;font-weight:700;margin-bottom:24px;}
+  .score-hud{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,var(--primary),var(--blue));border-radius:20px;padding:14px 20px;margin-bottom:24px;color:white;}
+  .hud-score{font-family:'Fredoka One',cursive;font-size:24px;}
+  .hud-lives{font-size:20px;letter-spacing:3px;}
+  .hud-timer{background:rgba(255,255,255,0.2);border-radius:12px;padding:4px 14px;font-weight:800;font-size:18px;}
+  .progress-bar-wrap{background:#F0F0F0;border-radius:20px;height:14px;margin-bottom:20px;overflow:hidden;}
+  .progress-bar-fill{height:100%;border-radius:20px;background:linear-gradient(135deg,var(--accent),var(--blue));transition:width 0.5s ease;}
+  .question-box{background:linear-gradient(135deg,#F8F8FF,#F0F4FF);border-radius:20px;padding:24px;margin-bottom:20px;text-align:center;border:3px solid #E8E8FF;}
+  .question-text{font-size:22px;font-weight:900;color:var(--text);line-height:1.4;}
+  .question-emoji{font-size:48px;display:block;margin-bottom:10px;}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .option-btn{padding:16px 20px;border-radius:16px;border:3px solid #E8E8F0;background:white;font-size:16px;font-family:'Nunito',sans-serif;font-weight:800;cursor:pointer;transition:all 0.3s;text-align:left;display:flex;align-items:center;gap:12px;}
+  .option-btn:hover{border-color:var(--primary);background:#F0F0FF;transform:scale(1.02);}
+  .option-btn.correct{background:#D4EDDA;border-color:#28A745;color:#155724;animation:correctFlash 0.5s;}
+  .option-btn.wrong{background:#F8D7DA;border-color:#DC3545;color:#721C24;animation:shake 0.5s;}
+  @keyframes correctFlash{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .option-letter{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--blue));color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;}
+  .memory-grid{display:grid;gap:10px;}
+  .memory-card{aspect-ratio:1;border-radius:16px;cursor:pointer;perspective:1000px;transition:transform 0.3s;}
+  .memory-card:hover{transform:scale(1.05);}
+  .memory-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s;}
+  .memory-card.flipped .memory-inner{transform:rotateY(180deg);}
+  .memory-card.matched .memory-inner{transform:rotateY(180deg);}
+  .memory-card.matched{opacity:0.6;cursor:default;}
+  .memory-front,.memory-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+  .memory-front{background:linear-gradient(135deg,var(--primary),var(--purple));color:white;font-size:32px;}
+  .memory-back{background:white;border:3px solid #E8E8F0;transform:rotateY(180deg);}
+  .keyboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:16px;}
+  .key-btn{width:42px;height:42px;border-radius:10px;border:2px solid #E8E8F0;background:white;font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;transition:all 0.2s;color:var(--text);}
+  .key-btn:hover{background:var(--primary);color:white;border-color:var(--primary);transform:scale(1.1);}
+  .key-btn.correct-key{background:var(--accent);color:white;border-color:var(--accent);}
+  .key-btn.wrong-key{background:#ccc;color:white;border-color:#ccc;}
+  .math-problem{text-align:center;padding:32px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:24px;color:white;margin-bottom:20px;}
+  .math-equation{font-family:'Fredoka One',cursive;font-size:52px;margin-bottom:8px;}
+  .math-hint{font-size:14px;opacity:0.8;font-weight:600;}
+  .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .num-btn{padding:16px;border-radius:14px;border:none;background:linear-gradient(135deg,#F8F8FF,#E8E8FF);font-family:'Fredoka One',cursive;font-size:24px;cursor:pointer;transition:all 0.2s;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,0.08);}
+  .num-btn:hover{transform:scale(1.1);background:linear-gradient(135deg,var(--primary),var(--blue));color:white;}
+  .num-btn.clear{background:#FFE4E4;color:var(--secondary);}
+  .num-btn.enter{background:linear-gradient(135deg,var(--accent),var(--blue));color:white;font-size:16px;}
+  .math-input{flex:1;padding:16px;border-radius:16px;border:3px solid #E8E8F0;font-size:28px;font-family:'Fredoka One',cursive;text-align:center;outline:none;transition:all 0.3s;}
+  .math-input:focus{border-color:var(--primary);}
+  .match-columns{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .match-col h3{font-family:'Fredoka One',cursive;text-align:center;margin-bottom:12px;color:var(--text);}
+  .match-item{padding:12px 16px;border-radius:14px;border:3px solid #E8E8F0;background:white;margin-bottom:10px;cursor:pointer;text-align:center;font-weight:800;transition:all 0.3s;font-size:14px;}
+  .match-item:hover{border-color:var(--primary);transform:scale(1.03);}
+  .match-item.selected{border-color:var(--primary);background:#F0F0FF;}
+  .match-item.matched-green{border-color:var(--accent);background:#D4EDDA;color:#155724;cursor:default;}
+  .match-item.matched-wrong{border-color:var(--secondary);background:#F8D7DA;animation:shake 0.5s;}
+  .result-screen{text-align:center;padding:20px 0;}
+  .result-emoji{font-size:80px;animation:spinIn 0.6s;display:block;margin-bottom:16px;}
+  @keyframes spinIn{from{transform:rotate(-20deg) scale(0)}to{transform:rotate(0deg) scale(1)}}
+  .result-title{font-family:'Fredoka One',cursive;font-size:32px;margin-bottom:8px;color:var(--text);}
+  .result-score{font-family:'Fredoka One',cursive;font-size:72px;color:var(--primary);}
+  .result-label{font-size:16px;color:#888;font-weight:700;margin-bottom:24px;}
+  .xp-gained{background:linear-gradient(135deg,var(--yellow),var(--orange));color:white;border-radius:20px;display:inline-flex;align-items:center;gap:10px;padding:10px 24px;font-family:'Fredoka One',cursive;font-size:24px;margin-bottom:24px;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .result-stars{font-size:48px;letter-spacing:8px;margin-bottom:16px;}
+  .btn-primary{padding:14px 36px;border-radius:20px;border:none;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;font-family:'Fredoka One',cursive;font-size:20px;cursor:pointer;transition:all 0.3s;margin:6px;box-shadow:0 8px 24px rgba(108,99,255,0.3);}
+  .btn-primary:hover{transform:translateY(-3px) scale(1.05);}
+  .btn-secondary{padding:14px 36px;border-radius:20px;border:3px solid var(--primary);background:white;color:var(--primary);font-family:'Fredoka One',cursive;font-size:20px;cursor:pointer;transition:all 0.3s;margin:6px;}
+  .btn-secondary:hover{background:var(--primary);color:white;}
+  .leaderboard-item{display:flex;align-items:center;gap:16px;padding:14px 20px;background:white;border-radius:16px;margin-bottom:10px;box-shadow:var(--shadow);transition:transform 0.2s;}
+  .leaderboard-item:hover{transform:translateX(5px);}
+  .rank-badge{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:18px;flex-shrink:0;}
+  .rank-1{background:linear-gradient(135deg,#FFD700,#FFA500);color:white;}
+  .rank-2{background:linear-gradient(135deg,#C0C0C0,#A8A8A8);color:white;}
+  .rank-3{background:linear-gradient(135deg,#CD7F32,#B8732A);color:white;}
+  .rank-other{background:#F0F0F0;color:#888;}
+  .lb-name{flex:1;font-weight:900;font-size:16px;}
+  .lb-score{font-family:'Fredoka One',cursive;font-size:20px;color:var(--primary);}
+  .lb-level{font-size:12px;color:#888;font-weight:700;}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:14px 28px;border-radius:20px;font-family:'Fredoka One',cursive;font-size:18px;box-shadow:0 8px 32px rgba(0,0,0,0.3);z-index:9999;opacity:0;transition:all 0.4s;pointer-events:none;display:flex;align-items:center;gap:10px;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-10px);}
+  .confetti-piece{position:fixed;width:12px;height:12px;top:-20px;animation:confettiFall linear forwards;z-index:9998;border-radius:2px;}
+  @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  .fill-blank-input{width:100%;padding:16px;border-radius:16px;border:3px solid #E8E8F0;font-size:24px;font-family:'Fredoka One',cursive;text-align:center;outline:none;margin:16px 0;transition:all 0.3s;text-transform:uppercase;}
+  .fill-blank-input:focus{border-color:var(--primary);}
+  .tab-bar{display:flex;gap:8px;margin-bottom:20px;background:white;border-radius:20px;padding:6px;box-shadow:var(--shadow);}
+  .tab-btn{flex:1;padding:10px;border-radius:14px;border:none;background:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all 0.3s;color:#888;}
+  .tab-btn.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;}
+  #subjectPage{padding-top:0;}
+  .subject-content{width:100%;max-width:960px;padding:24px 16px;}
+  .back-btn{display:flex;align-items:center;gap:8px;background:none;border:none;font-family:'Fredoka One',cursive;font-size:18px;color:var(--primary);cursor:pointer;margin-bottom:20px;transition:transform 0.2s;}
+  .back-btn:hover{transform:translateX(-5px);}
+  .category-header{border-radius:20px;padding:20px;margin-bottom:16px;color:white;text-align:center;}
+  .category-header h2{font-family:'Fredoka One',cursive;font-size:28px;}
+  .subject-games-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .subject-game-card{background:white;border-radius:20px;padding:24px;cursor:pointer;box-shadow:var(--shadow);transition:all 0.3s;display:flex;align-items:center;gap:16px;border:3px solid transparent;}
+  .subject-game-card:hover{transform:translateY(-5px);border-color:var(--primary);}
+  .subject-game-card .g-icon{font-size:48px;}
+  .subject-game-card .g-info h3{font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:4px;}
+  .subject-game-card .g-info p{font-size:13px;color:#888;font-weight:600;}
+  .subject-game-card .g-info .stars{color:var(--yellow);margin-top:4px;font-size:16px;}
+  .spin-wrap{text-align:center;padding:10px 0;}
+  #spinCanvas{cursor:pointer;border-radius:50%;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+  @media(max-width:600px){.subjects-grid{grid-template-columns:1fr}.games-grid{grid-template-columns:repeat(2,1fr)}.badges-grid{grid-template-columns:repeat(4,1fr)}.options-grid{grid-template-columns:1fr}.welcome-emoji{font-size:40px}.match-columns{grid-template-columns:1fr}.subject-games-grid{grid-template-columns:1fr}}
+  .ld-ov{position:fixed;inset:0;background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s;}
+  .ld-ov.hidden{opacity:0;pointer-events:none;}.ld-logo{font-size:80px;animation:bounce 2s infinite;}.ld-title{font-family:'Fredoka One',cursive;font-size:40px;color:white;margin:10px 0 4px;}.ld-sub{color:rgba(255,255,255,.85);font-size:15px;font-weight:700;}.ld-dots{display:flex;gap:8px;margin-top:18px;}.ld-dot{width:12px;height:12px;border-radius:50%;background:white;animation:dotB 1.4s infinite;}.ld-dot:nth-child(2){animation-delay:.2s}.ld-dot:nth-child(3){animation-delay:.4s}@keyframes dotB{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+  #authPage{background:linear-gradient(135deg,#667eea,#764ba2,#f093fb);justify-content:center;padding:24px 0;}
+  .auth-container{background:rgba(255,255,255,.97);border-radius:32px;padding:40px 36px;width:440px;max-width:96vw;box-shadow:0 20px 80px rgba(0,0,0,.3);text-align:center;animation:popIn .6s cubic-bezier(.34,1.56,.64,1);}
+  .auth-logo{font-size:64px;margin-bottom:6px;animation:bounce 2s infinite;}.auth-title{font-family:'Fredoka One',cursive;font-size:36px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}.auth-tagline{color:#999;font-size:13px;font-weight:700;margin-bottom:20px;}
+  .auth-tabs{display:flex;margin-bottom:22px;background:#F0F0F8;border-radius:16px;padding:4px;}.auth-tab{flex:1;padding:10px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:all .3s;color:#999;background:none;}.auth-tab.active{background:white;color:var(--primary);box-shadow:0 2px 12px rgba(108,99,255,.2);}
+  .auth-form{display:none;}.auth-form.active{display:block;}
+  .iw{position:relative;}.iw input{width:100%;padding:13px 44px 13px 16px;border:2.5px solid #E8E8F0;border-radius:14px;font-size:15px;font-family:'Nunito',sans-serif;font-weight:700;transition:all .3s;outline:none;background:#F8F8FF;}.iw input:focus{border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(108,99,255,.1);}.iw input.fe{border-color:#e53e3e;}.iw input.fs{border-color:var(--accent);}
+  .iico{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:16px;cursor:pointer;user-select:none;}.fmsg{font-size:12px;font-weight:700;margin-top:5px;display:none;}.fmsg.show{display:block;}.fmsg.fe{color:#e53e3e;}.fmsg.fs{color:#38a169;}.fmsg.fi{color:#888;}
+  .pw-bars{height:5px;border-radius:10px;background:#eee;overflow:hidden;margin:6px 0 3px;display:none;}.pw-bars.show{display:block;}.pw-bar{height:100%;border-radius:10px;transition:all .4s;width:0;}.pw-lbl{font-size:11px;font-weight:800;text-align:right;display:none;}.pw-lbl.show{display:block;}
+  .avc-prev{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:24px;color:white;margin:0 auto 10px;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+  .av-picker{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}.avc{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;}.avc.sel{border-color:#333;transform:scale(1.3);}
+  .demo-lbl{font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;}.auth-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;border:none;border-radius:18px;font-size:18px;font-family:'Fredoka One',cursive;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(108,99,255,.4);letter-spacing:1px;margin-top:6px;}.auth-btn:hover{transform:translateY(-3px) scale(1.02);}.auth-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .form-alert{border-radius:12px;padding:10px 16px;margin-top:10px;font-weight:700;font-size:13px;display:none;}.form-alert.show{display:block;}.form-alert.aerr{background:#FFE4E4;color:#C53030;}.form-alert.aok{background:#C6F6D5;color:#276749;}
+  .prof-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}.prof-ov.active{display:flex;}
+  .prof-box{background:white;border-radius:32px;width:480px;max-width:96vw;max-height:90vh;overflow-y:auto;animation:modalPop .4s cubic-bezier(.34,1.56,.64,1);}
+  .prof-head{background:linear-gradient(135deg,var(--primary),var(--secondary));padding:28px;text-align:center;border-radius:32px 32px 0 0;position:relative;}.prof-cls{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);color:white;border:none;font-size:18px;cursor:pointer;font-weight:900;transition:all .2s;display:flex;align-items:center;justify-content:center;}.prof-cls:hover{background:rgba(255,255,255,.4);transform:rotate(90deg);}
+  .prof-av{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fredoka One',cursive;font-size:32px;color:white;margin:0 auto 10px;border:4px solid rgba(255,255,255,.5);}
+  .prof-dn{font-family:'Fredoka One',cursive;font-size:24px;color:white;}.prof-un{color:rgba(255,255,255,.75);font-size:13px;font-weight:700;}.prof-jn{color:rgba(255,255,255,.6);font-size:12px;margin-top:3px;}
+  .prof-body{padding:22px;}.prof-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}.prof-stat{background:#F8F8FF;border-radius:14px;padding:14px;text-align:center;}.prof-sv{font-family:'Fredoka One',cursive;font-size:22px;color:var(--primary);}.prof-sl{font-size:10px;font-weight:700;color:#888;text-transform:uppercase;}
+  .prof-bg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}.pbd{text-align:center;background:white;border-radius:12px;padding:8px 4px;box-shadow:var(--shadow);}.pbd.locked{opacity:.3;filter:grayscale(1);}
+  .cpw-sec{border-top:2px solid #F0F0F0;padding-top:16px;}.cpw-sec h3{font-family:'Fredoka One',cursive;font-size:17px;margin-bottom:10px;color:var(--text);}
+  .cpw-inp{width:100%;padding:11px 14px;border:2px solid #E8E8F0;border-radius:12px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;outline:none;transition:all .2s;margin-bottom:8px;display:block;}.cpw-inp:focus{border-color:var(--primary);}
+  .cpw-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--primary),var(--blue));color:white;border:none;border-radius:12px;font-family:'Fredoka One',cursive;font-size:16px;cursor:pointer;transition:all .2s;}.cpw-btn:hover{transform:scale(1.02);}
+  .nav-user{cursor:pointer;}
+  html.dark{--bg:#0f0f23;--text:#c9d1d9;--shadow:0 8px 32px rgba(0,0,0,0.5);}
+  html.dark body{background:var(--bg);}
+  html.dark .top-nav{background:#161b22;box-shadow:0 2px 12px rgba(0,0,0,.5);}
+  html.dark .section-title,html.dark .game-name,html.dark .badge-name,html.dark .lb-name,html.dark .stat-label,html.dark .back-btn,html.dark .modal-title,html.dark .question-text,html.dark .game-desc{color:var(--text);}
+  html.dark .stat-card,html.dark .game-card,html.dark .badge-item,html.dark .leaderboard-item,html.dark .subject-game-card,html.dark .modal-box,html.dark .tab-bar,html.dark .num-btn{background:#161b22;color:var(--text);}
+  html.dark .question-box{background:#1c1f30;border-color:#30363d;}
+  html.dark .option-btn{background:#161b22;border-color:#30363d;color:var(--text);}
+  html.dark .match-item{background:#161b22;border-color:#30363d;color:var(--text);}
+  html.dark .auth-container{background:rgba(22,27,34,.98);}
+  html.dark .auth-tabs{background:#1c1f30;}html.dark .auth-tab.active{background:#0d1117;}html.dark .auth-tab{color:#8b949e;}
+  html.dark .iw input,html.dark .cpw-inp,html.dark .fill-blank-input,html.dark .math-input{background:#1c1f30;border-color:#30363d;color:var(--text);}
+  html.dark .input-group label{color:#c9d1d9;}html.dark .auth-tagline,html.dark .demo-lbl,html.dark .game-desc,html.dark .lb-level,html.dark .modal-subtitle,html.dark .key-btn{color:#8b949e;}
+  html.dark .logout-btn{border-color:#30363d;color:#8b949e;}html.dark .logout-btn:hover{border-color:var(--secondary);color:var(--secondary);}
+  html.dark .prof-stat{background:#1c1f30;}html.dark .prof-body{background:#161b22;}
+  html.dark .cpw-sec{border-top-color:#30363d;}html.dark .set-row{border-bottom-color:#30363d;}
+  html.dark .key-btn{background:#1c1f30;border-color:#30363d;}
+  html.dark .subject-game-card .g-info h3{color:var(--text);}html.dark .subject-game-card .g-info p{color:#8b949e;}
+  html.dark .score-hud{background:linear-gradient(135deg,#1a1a3e,#16213e);}
+  html.dark .set-box{background:#161b22;color:var(--text);}
+  .xp-float{position:fixed;font-family:'Fredoka One',cursive;font-size:24px;color:#FFD700;font-weight:900;pointer-events:none;z-index:9997;animation:xpFloat 1.5s ease forwards;text-shadow:0 2px 8px rgba(0,0,0,.4);}
+  @keyframes xpFloat{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-90px) scale(1.3)}}
+  .nav-lv{border-radius:20px;padding:5px 12px;font-weight:800;font-size:13px;color:white;cursor:default;white-space:nowrap;}
+  .set-btn{background:none;border:2px solid #ddd;border-radius:12px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;transition:all .3s;flex-shrink:0;}
+  .set-btn:hover{border-color:var(--primary);transform:rotate(90deg);}html.dark .set-btn{border-color:#30363d;color:#c9d1d9;}
+  .set-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:3000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}.set-ov.active{display:flex;}
+  .set-box{border-radius:28px;width:380px;max-width:96vw;padding:32px;animation:modalPop .4s cubic-bezier(.34,1.56,.64,1);background:white;}
+  .set-ttl{font-family:'Fredoka One',cursive;font-size:26px;text-align:center;margin-bottom:20px;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .set-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:2px solid #F0F0F0;}.set-row:last-child{border-bottom:none;}
+  .set-lbl{font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px;}html.dark .set-lbl{color:var(--text);}
+  .sw{width:52px;height:28px;background:#ddd;border-radius:14px;cursor:pointer;position:relative;transition:background .3s;border:none;flex-shrink:0;}
+  .sw.on{background:var(--primary);}.sw::after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:white;top:3px;left:3px;transition:left .3s;box-shadow:0 2px 6px rgba(0,0,0,.2);}.sw.on::after{left:27px;}
+  .rank-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.22);border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:6px;backdrop-filter:blur(4px);}
+  @media(max-width:600px){.nav-lv{display:none;}}
+</style>
+</head>
+<body>
+<div class="ld-ov" id="ldOv"><div class="ld-logo">🚀</div><div class="ld-title">LearnQuest!</div><div class="ld-sub">Loading your adventure...</div><div class="ld-dots"><div class="ld-dot"></div><div class="ld-dot"></div><div class="ld-dot"></div></div></div>
+<div class="bg-shapes"><div class="shape"></div><div class="shape"></div><div class="shape"></div><div class="shape"></div></div>
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<!-- AUTH PAGE -->
+<div id="authPage" class="page">
+  <div class="auth-container">
+    <div class="auth-logo">🚀</div>
+    <div class="auth-title">LearnQuest!</div>
+    <div class="auth-tagline">Your Epic Learning Adventure! 🌟</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabL" onclick="switchTab('login')">🔑 Login</button>
+      <button class="auth-tab" id="tabS" onclick="switchTab('signup')">✨ Sign Up</button>
+    </div>
+    <div class="auth-form active" id="loginForm">
+      <div class="demo-lbl">⚡ Quick Login — Demo Accounts</div>
+      <div class="demo-badges" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
+        <button class="demo-badge" onclick="quickLogin('alex','123')">👦 Alex</button>
+        <button class="demo-badge" onclick="quickLogin('mia','123')">👧 Mia</button>
+        <button class="demo-badge" onclick="quickLogin('sam','123')">🧒 Sam</button>
+        <button class="demo-badge" onclick="quickLogin('zara','123')">🧒 Zara</button>
+      </div>
+      <div class="input-group"><label>👤 Username</label><div class="iw"><input type="text" id="loginUser" placeholder="Enter username..." autocomplete="username"/></div></div>
+      <div class="input-group"><label>🔒 Password</label><div class="iw"><input type="password" id="loginPass" placeholder="Enter password..." onkeydown="if(event.key==='Enter')doLogin()"/><span class="iico" onclick="togglePw('loginPass',this)">👁️</span></div></div>
+      <div class="form-alert" id="loginAlert"></div>
+      <button class="auth-btn" id="loginBtn" onclick="doLogin()">🚀 Let's Go Adventure!</button>
+    </div>
+    <div class="auth-form" id="signupForm">
+      <div class="input-group"><label>👤 Username <small style="color:#aaa;font-weight:600;">(3-20, letters/numbers/_)</small></label><div class="iw"><input type="text" id="suUser" placeholder="Pick a cool username..." maxlength="20" oninput="chkUn(this.value)"/><span class="iico" id="uico">🔍</span></div><div class="fmsg" id="uMsg"></div></div>
+      <div class="input-group"><label>🌟 Display Name</label><div class="iw"><input type="text" id="suDisplay" placeholder="Your name or nickname..." maxlength="24" oninput="updAvPrev()"/></div></div>
+      <div class="input-group"><label>🎨 Avatar Color</label>
+        <div class="avc-prev" id="avPrev">A</div>
+        <div class="av-picker">
+          <div class="avc sel" style="background:linear-gradient(135deg,#6C63FF,#764ba2);" data-c="linear-gradient(135deg,#6C63FF,#764ba2)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#FF6584,#f5576c);" data-c="linear-gradient(135deg,#FF6584,#f5576c)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#43E97B,#38f9d7);" data-c="linear-gradient(135deg,#43E97B,#38f9d7)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#FF9F43,#ee5a24);" data-c="linear-gradient(135deg,#FF9F43,#ee5a24)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#4FC3F7,#0984e3);" data-c="linear-gradient(135deg,#4FC3F7,#0984e3)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);" data-c="linear-gradient(135deg,#a29bfe,#6c5ce7)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#fd79a8,#e84393);" data-c="linear-gradient(135deg,#fd79a8,#e84393)" onclick="selAv(this)"></div>
+          <div class="avc" style="background:linear-gradient(135deg,#00b894,#00cec9);" data-c="linear-gradient(135deg,#00b894,#00cec9)" onclick="selAv(this)"></div>
+        </div>
+      </div>
+      <div class="input-group"><label>🔒 Password <small style="color:#aaa;font-weight:600;">(min 6 chars)</small></label><div class="iw"><input type="password" id="suPass" placeholder="Create a password..." oninput="chkPwStr(this.value)"/><span class="iico" onclick="togglePw('suPass',this)">👁️</span></div><div class="pw-bars" id="pwBars"><div class="pw-bar" id="pwBar"></div></div><div class="pw-lbl" id="pwLbl"></div></div>
+      <div class="input-group"><label>🔒 Confirm Password</label><div class="iw"><input type="password" id="suConfirm" placeholder="Repeat password..." onkeydown="if(event.key==='Enter')doSignup()"/><span class="iico" onclick="togglePw('suConfirm',this)">👁️</span></div></div>
+      <div class="form-alert" id="signupAlert"></div>
+      <button class="auth-btn" id="signupBtn" onclick="doSignup()">🌟 Create My Account!</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page">
+  <div class="top-nav">
+    <div class="nav-logo">🚀 LearnQuest</div>
+    <div class="nav-right">
+      <div class="nav-lv" id="navLv">⭐ Rookie</div>
+      <div class="nav-xp">⭐ <span id="navXP">0</span> XP</div>
+      <div class="nav-streak">🔥 <span id="navStreak">1</span></div>
+      <button class="set-btn" onclick="openSettings()" title="Settings">⚙️</button>
+      <div class="nav-user" id="navAvatar" onclick="openProfile()" title="My Profile">A</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="home-content">
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <div class="rank-tag" id="rankTag">⭐ Rookie</div>
+        <h2>Hey <span id="welcomeName">Hero</span>! 🎉</h2>
+        <p>You're on a <strong><span id="streakCount">1</span>-day</strong> streak! Keep it up! 💪</p>
+      </div>
+      <div class="welcome-emoji">🦸</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-value" id="totalXP">0</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-value" id="gamesPlayed">0</div><div class="stat-label">Games Played</div></div>
+      <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-value" id="accuracy">100%</div><div class="stat-label">Accuracy</div></div>
+      <div class="stat-card"><div class="stat-icon">🏅</div><div class="stat-value" id="badgesCount">0</div><div class="stat-label">Badges</div></div>
+    </div>
+    <div class="section-title">📚 Choose Your Subject</div>
+    <div class="subjects-grid">
+      <div class="subject-card math" onclick="openSubject('math')">
+        <span class="subject-emoji">🔢</span>
+        <div class="subject-name">Mathematics</div>
+        <div class="subject-desc">Addition · Subtraction · Multiplication</div>
+        <div class="subject-progress"><div class="subject-progress-fill" id="mathProgress" style="width:20%"></div></div>
+        <div class="subject-xp">⭐ <span id="mathXP">0</span> XP Earned</div>
+      </div>
+      <div class="subject-card english" onclick="openSubject('english')">
+        <span class="subject-emoji">📖</span>
+        <div class="subject-name">English</div>
+        <div class="subject-desc">Vocabulary · Spelling · Words</div>
+        <div class="subject-progress"><div class="subject-progress-fill" id="englishProgress" style="width:15%"></div></div>
+        <div class="subject-xp">⭐ <span id="englishXP">0</span> XP Earned</div>
+      </div>
+      <div class="subject-card science" onclick="openSubject('science')">
+        <span class="subject-emoji">🔬</span>
+        <div class="subject-name">Science</div>
+        <div class="subject-desc">Animals · Plants · Space Facts!</div>
+        <div class="subject-progress"><div class="subject-progress-fill" id="scienceProgress" style="width:10%"></div></div>
+        <div class="subject-xp">⭐ <span id="scienceXP">0</span> XP Earned</div>
+      </div>
+    </div>
+    <div class="section-title">🎮 All Games — Pick & Play!</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="launchGame('mathQuiz')">
+        <div class="game-badge">HOT</div>
+        <span class="game-emoji">🔢</span>
+        <div class="game-name">Math Blaster</div>
+        <div class="game-desc">MCQ Math Quiz</div>
+        <div class="game-stars">★★★★★</div>
+      </div>
+      <div class="game-card" onclick="launchGame('memoryMatch')">
+        <span class="game-emoji">🧠</span>
+        <div class="game-name">Memory Master</div>
+        <div class="game-desc">Flip & match cards</div>
+        <div class="game-stars">★★★★☆</div>
+      </div>
+      <div class="game-card" onclick="launchGame('wordHangman')">
+        <span class="game-emoji">🔤</span>
+        <div class="game-name">Word Hunter</div>
+        <div class="game-desc">Guess the mystery word</div>
+        <div class="game-stars">★★★★★</div>
+      </div>
+      <div class="game-card" onclick="launchGame('mathSpeed')">
+        <div class="game-badge">FAST</div>
+        <span class="game-emoji">⚡</span>
+        <div class="game-name">Speed Math</div>
+        <div class="game-desc">Race against time!</div>
+        <div class="game-stars">★★★★★</div>
+      </div>
+      <div class="game-card" onclick="launchGame('scienceQuiz')">
+        <span class="game-emoji">🦁</span>
+        <div class="game-name">Animal Kingdom</div>
+        <div class="game-desc">Science facts quiz</div>
+        <div class="game-stars">★★★★☆</div>
+      </div>
+      <div class="game-card" onclick="launchGame('spellingBee')">
+        <div class="game-badge">NEW</div>
+        <span class="game-emoji">🐝</span>
+        <div class="game-name">Spelling Bee</div>
+        <div class="game-desc">Fill in the missing vowels</div>
+        <div class="game-stars">★★★★★</div>
+      </div>
+      <div class="game-card" onclick="launchGame('scienceMatch')">
+        <span class="game-emoji">🌿</span>
+        <div class="game-name">Science Match</div>
+        <div class="game-desc">Match fact to answer</div>
+        <div class="game-stars">★★★☆☆</div>
+      </div>
+      <div class="game-card" onclick="launchGame('mathChallenge')">
+        <div class="game-badge">BOSS</div>
+        <span class="game-emoji">👑</span>
+        <div class="game-name">Math Boss</div>
+        <div class="game-desc">Numpad challenge!</div>
+        <div class="game-stars">★★★★★</div>
+      </div>
+    </div>
+    <div class="section-title">🏆 Leaderboard</div>
+    <div id="leaderboard" style="margin-bottom:24px"></div>
+    <div class="section-title">🎖️ Your Badges</div>
+    <div class="badges-grid" id="badgesGrid"></div>
+  </div>
+</div>
+
+<!-- SUBJECT PAGE -->
+<div id="subjectPage" class="page">
+  <div class="top-nav">
+    <div class="nav-logo">🚀 LearnQuest</div>
+    <div class="nav-right">
+      <div class="nav-xp">⭐ <span id="subNavXP">0</span> XP</div>
+      <div class="nav-user" id="subNavAvatar">A</div>
+      <button class="logout-btn" onclick="showPage('homePage')">🏠 Home</button>
+    </div>
+  </div>
+  <div class="subject-content">
+    <button class="back-btn" onclick="showPage('homePage')">← Back to Home</button>
+    <div id="subjectHeader" class="category-header"></div>
+    <div class="section-title">🎮 Choose a Game</div>
+    <div class="subject-games-grid" id="subjectGames"></div>
+  </div>
+</div>
+
+<!-- GAME MODAL -->
+<div class="modal-overlay" id="gameModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="gameContent"></div>
+  </div>
+</div>
+
+<script>
+// ===== INDEXEDDB =====
+var DB=null;
+function initDB(){return new Promise(function(res,rej){var r=indexedDB.open('LearnQuestDB',1);r.onupgradeneeded=function(e){e.target.result.createObjectStore('users',{keyPath:'username'});};r.onsuccess=function(e){DB=e.target.result;res();};r.onerror=function(e){rej(e);};});}
+function dbGet(u){return new Promise(function(res){var tx=DB.transaction('users','readonly');var r=tx.objectStore('users').get(u);r.onsuccess=function(){res(r.result||null);};r.onerror=function(){res(null);};});}
+function dbSave(d){return new Promise(function(res){var tx=DB.transaction('users','readwrite');var r=tx.objectStore('users').put(d);r.onsuccess=function(){res();};r.onerror=function(){res();};});}
+function dbAll(){return new Promise(function(res){var tx=DB.transaction('users','readonly');var r=tx.objectStore('users').getAll();r.onsuccess=function(){res(r.result||[]);};r.onerror=function(){res([]);};});}
+
+// ===== STATE =====
+var appState={currentUser:null,currentUserData:null,currentGame:null,gameScore:0,gameLives:3,gameTimer:null,timeLeft:30};
+
+var BADGES_DEF = [
+  {id:'first_game',icon:'🎮',name:'First Game!'},
+  {id:'quiz_star',icon:'⭐',name:'Quiz Star'},
+  {id:'math_master',icon:'🔢',name:'Math Master'},
+  {id:'word_wizard',icon:'🔤',name:'Word Wizard'},
+  {id:'science_nerd',icon:'🔬',name:'Science Nerd'},
+  {id:'streak_3',icon:'🔥',name:'3-Day Streak'},
+  {id:'streak_7',icon:'💎',name:'7-Day Streak'},
+  {id:'perfect',icon:'💯',name:'Perfect Score!'},
+  {id:'speedster',icon:'⚡',name:'Speedster'},
+  {id:'memory_pro',icon:'🧠',name:'Memory Pro'},
+  {id:'spelling_bee',icon:'🐝',name:'Spelling Bee'},
+  {id:'champion',icon:'👑',name:'Champion'}
+];
+
+// ===== GAME DATA =====
+var MATH_QUESTIONS = (function(){
+  var raw=[
+    {q:'What is 7 + 8?',a:15,e:'➕'},{q:'What is 15 - 6?',a:9,e:'➖'},
+    {q:'What is 6 × 7?',a:42,e:'✖️'},{q:'What is 12 + 19?',a:31,e:'➕'},
+    {q:'What is 30 - 14?',a:16,e:'➖'},{q:'What is 8 × 9?',a:72,e:'✖️'},
+    {q:'What is 25 + 37?',a:62,e:'➕'},{q:'What is 50 - 23?',a:27,e:'➖'},
+    {q:'What is 4 × 12?',a:48,e:'✖️'},{q:'What is 99 + 1?',a:100,e:'➕'}
+  ];
+  return raw.map(function(r){
+    var wrongs=[r.a+3,r.a-2,r.a+7].map(function(x){return x>0?x:r.a+10;});
+    var opts=shuf([r.a].concat(wrongs));
+    return {q:r.q,opts:opts,ans:opts.indexOf(r.a),emoji:r.e};
+  });
+})();
+
+var SCIENCE_QUESTIONS=[
+  {q:'How many legs does a spider have?',opts:['4','6','8','10'],ans:2,emoji:'🕷️'},
+  {q:'What do plants need to make food?',opts:['Rain','Sunlight','Wind','Soil'],ans:1,emoji:'🌱'},
+  {q:'What is the largest planet in our solar system?',opts:['Earth','Saturn','Jupiter','Mars'],ans:2,emoji:'🪐'},
+  {q:'What do caterpillars turn into?',opts:['Moths','Butterflies','Bees','Flies'],ans:1,emoji:'🦋'},
+  {q:'Where do fish breathe from?',opts:['Lungs','Nose','Gills','Skin'],ans:2,emoji:'🐟'},
+  {q:'What gas do plants release?',opts:['Carbon dioxide','Nitrogen','Oxygen','Hydrogen'],ans:2,emoji:'🌿'},
+  {q:'Which animal is the fastest on land?',opts:['Lion','Horse','Cheetah','Eagle'],ans:2,emoji:'🐆'},
+  {q:'How many bones does an adult human have?',opts:['106','206','306','406'],ans:1,emoji:'🦴'},
+  {q:'What is the closest star to Earth?',opts:['Moon','Venus','The Sun','Mars'],ans:2,emoji:'⭐'},
+  {q:'What do bees collect from flowers?',opts:['Water','Leaves','Nectar','Seeds'],ans:2,emoji:'🌸'}
+];
+
+var ENGLISH_VOCAB=[
+  {word:'HAPPY',hint:'A feeling of joy',emoji:'😊'},
+  {word:'BRAVE',hint:'Not afraid of danger',emoji:'🦁'},
+  {word:'OCEAN',hint:'A very large body of water',emoji:'🌊'},
+  {word:'CLOUD',hint:'White fluffy thing in the sky',emoji:'☁️'},
+  {word:'TIGER',hint:'A big wild striped cat',emoji:'🐯'},
+  {word:'APPLE',hint:'A red or green fruit',emoji:'🍎'},
+  {word:'DANCE',hint:'Move to music',emoji:'💃'},
+  {word:'MAGIC',hint:'Something mysterious and wonderful',emoji:'✨'},
+  {word:'PLANT',hint:'A living green organism',emoji:'🌱'},
+  {word:'LIGHT',hint:'Makes things bright',emoji:'💡'}
+];
+
+var SCIENCE_MATCH_DATA=[
+  {left:'🌍 Earth',right:'3rd planet from Sun'},
+  {left:'🌕 Moon',right:"Earth's natural satellite"},
+  {left:'🌊 Ocean',right:'Covers 71% of Earth'},
+  {left:'🌱 Plants',right:'Make food from sunlight'},
+  {left:'❤️ Heart',right:'Pumps blood around body'},
+  {left:'☀️ Sun',right:'Closest star to Earth'}
+];
+
+var MEMORY_EMOJIS=['🦁','🐯','🦊','🐸','🦋','🐬','🦅','🦄','🌈','🎸','🚀','⭐'];
+
+// ===== UTILS =====
+function shuf(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function toast(msg,em){em=em||'🎉';var t=document.getElementById('toast');t.innerHTML=em+' <span>'+msg+'</span>';t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3000);}
+function confetti(){var colors=['#6C63FF','#FF6584','#43E97B','#FFD700','#4FC3F7','#FF9F43'];for(var i=0;i<60;i++){(function(i){setTimeout(function(){var c=document.createElement('div');c.className='confetti-piece';c.style.cssText='left:'+Math.random()*100+'vw;background:'+colors[Math.floor(Math.random()*colors.length)]+';animation-duration:'+(1.5+Math.random()*2)+'s;animation-delay:'+Math.random()*0.5+'s;transform:rotate('+Math.random()*360+'deg)';document.body.appendChild(c);setTimeout(function(){c.remove();},3500);},i*30);})(i);}}
+function getUser(){return appState.currentUserData;}
+
+// ===== AUTH UI HELPERS =====
+function showAlert(id,msg,cls){var el=document.getElementById(id);if(!el)return;el.textContent=msg;el.className='form-alert show '+(cls||'aerr');}
+function switchTab(t){document.getElementById('loginForm').classList.toggle('active',t==='login');document.getElementById('signupForm').classList.toggle('active',t==='signup');document.getElementById('tabL').classList.toggle('active',t==='login');document.getElementById('tabS').classList.toggle('active',t==='signup');}
+function togglePw(id,el){var i=document.getElementById(id);if(!i)return;i.type=i.type==='password'?'text':'password';if(el)el.textContent=i.type==='password'?'👁️':'🙈';}
+var _unt=null;
+function chkUn(v){var ico=document.getElementById('uico'),msg=document.getElementById('uMsg');clearTimeout(_unt);if(!v){ico.textContent='🔍';msg.className='fmsg';return;}if(v.length<3||!/^[a-z0-9_]+$/i.test(v)){msg.textContent='3+ chars, letters/numbers/underscore only';msg.className='fmsg show fe';ico.textContent='❌';return;}ico.textContent='⏳';msg.textContent='Checking...';msg.className='fmsg show fi';_unt=setTimeout(function(){dbGet(v.trim().toLowerCase()).then(function(u){if(u){ico.textContent='❌';msg.textContent='Username taken! Try another.';msg.className='fmsg show fe';}else{ico.textContent='✅';msg.textContent='Username available!';msg.className='fmsg show fs';}});},700);}
+function chkPwStr(v){var bar=document.getElementById('pwBar'),bars=document.getElementById('pwBars'),lbl=document.getElementById('pwLbl');bars.classList.add('show');lbl.classList.add('show');var s=0;if(v.length>=6)s++;if(v.length>=10)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;var pcts=[0,25,50,75,100],cols=['#eee','#e53e3e','#FF9F43','#4FC3F7','#43E97B'],labs=['','Weak','Fair','Good','Strong!'];bar.style.width=pcts[Math.min(s,4)]+'%';bar.style.background=cols[Math.min(s,4)];lbl.textContent=labs[Math.min(s,4)];lbl.style.color=cols[Math.min(s,4)];}
+function selAv(el){document.querySelectorAll('.avc').forEach(function(a){a.classList.remove('sel');});el.classList.add('sel');document.getElementById('avPrev').style.background=el.dataset.c;}
+function updAvPrev(){var d=document.getElementById('suDisplay').value;document.getElementById('avPrev').textContent=d?d[0].toUpperCase():'A';}
+
+// ===== AUTH ACTIONS =====
+function doLogin(){var u=(document.getElementById('loginUser').value||'').trim().toLowerCase();var p=document.getElementById('loginPass').value;if(!u||!p){showAlert('loginAlert','❌ Please enter username and password.');return;}var btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent='Loading...';dbGet(u).then(function(user){if(user&&user.pass===p){appState.currentUser=u;appState.currentUserData=user;user.lastLogin=new Date().toISOString();sessionStorage.setItem('lq_user',u);dbSave(user);showPage('homePage');updateHomeUI();toast('Welcome back, '+(user.displayName||u)+'! Ready to learn? 🚀');}else{showAlert('loginAlert','❌ Wrong username or password! Try again.');}btn.disabled=false;btn.textContent='🚀 Let\'s Go Adventure!';});}
+function quickLogin(u,p){document.getElementById('loginUser').value=u;document.getElementById('loginPass').value=p;doLogin();}
+function doLogout(){appState.currentUser=null;appState.currentUserData=null;sessionStorage.removeItem('lq_user');document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';showPage('authPage');switchTab('login');}
+function doSignup(){var u=(document.getElementById('suUser').value||'').trim().toLowerCase();var dn=(document.getElementById('suDisplay').value||'').trim();var p=document.getElementById('suPass').value;var c=document.getElementById('suConfirm').value;var ac=document.querySelector('.avc.sel');if(!u||u.length<3||!/^[a-z0-9_]+$/.test(u)){showAlert('signupAlert','❌ Username: 3+ chars, letters/numbers/underscores only.');return;}if(!dn){showAlert('signupAlert','❌ Please enter your display name.');return;}if(p.length<6){showAlert('signupAlert','❌ Password must be at least 6 characters.');return;}if(p!==c){showAlert('signupAlert','❌ Passwords do not match!');return;}var btn=document.getElementById('signupBtn');btn.disabled=true;btn.textContent='Creating account...';dbGet(u).then(function(existing){if(existing){showAlert('signupAlert','❌ Username already taken! Try another.');btn.disabled=false;btn.textContent='🌟 Create My Account!';return;}var nu={username:u,displayName:dn,pass:p,avatarColor:ac?ac.dataset.c:'linear-gradient(135deg,#6C63FF,#764ba2)',xp:0,gamesPlayed:0,correct:0,total:0,streak:1,mathXP:0,englishXP:0,scienceXP:0,badges:[],createdAt:new Date().toISOString(),lastLogin:new Date().toISOString()};dbSave(nu).then(function(){appState.currentUser=u;appState.currentUserData=nu;sessionStorage.setItem('lq_user',u);showPage('homePage');updateHomeUI();confetti();toast('Welcome aboard, '+dn+'! Your adventure begins! 🌟');btn.disabled=false;btn.textContent='🌟 Create My Account!';});});}
+
+// ===== HOME UI =====
+function updateHomeUI(){var u=getUser();if(!u)return;var name=u.displayName||u.username;document.getElementById('welcomeName').textContent=name.split(' ')[0];document.getElementById('streakCount').textContent=u.streak;document.getElementById('navXP').textContent=u.xp;document.getElementById('subNavXP').textContent=u.xp;document.getElementById('navStreak').textContent=u.streak;var av=name[0].toUpperCase();var avEl=document.getElementById('navAvatar');avEl.textContent=av;avEl.style.background=u.avatarColor||'linear-gradient(135deg,var(--primary),var(--purple))';var subAv=document.getElementById('subNavAvatar');subAv.textContent=av;subAv.style.background=u.avatarColor||'linear-gradient(135deg,var(--primary),var(--purple))';document.getElementById('totalXP').textContent=u.xp;document.getElementById('gamesPlayed').textContent=u.gamesPlayed;document.getElementById('accuracy').textContent=u.total>0?Math.round(u.correct/u.total*100)+'%':'100%';document.getElementById('badgesCount').textContent=u.badges.length;document.getElementById('mathXP').textContent=u.mathXP;document.getElementById('englishXP').textContent=u.englishXP;document.getElementById('scienceXP').textContent=u.scienceXP;document.getElementById('mathProgress').style.width=Math.min(100,u.mathXP/2)+'%';document.getElementById('englishProgress').style.width=Math.min(100,u.englishXP/2)+'%';document.getElementById('scienceProgress').style.width=Math.min(100,u.scienceXP/2)+'%';renderLeaderboard();renderBadges();updateLevelUI();}
+function renderLeaderboard(){dbAll().then(function(users){users.sort(function(a,b){return b.xp-a.xp;});var html='';users.forEach(function(d,i){var n=d.displayName||d.username;var rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other';var ri=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);var isCur=d.username===appState.currentUser;var bold=isCur?'style="background:#F0F0FF;border-left:4px solid var(--primary)"':'';html+='<div class="leaderboard-item" '+bold+'><div class="rank-badge '+rc+'">'+ri+'</div><div class="lb-name">'+n+(isCur?' (You)':'')+'</div><div><div class="lb-score">⭐ '+d.xp+'</div><div class="lb-level">🎮 '+d.gamesPlayed+' games</div></div></div>';});document.getElementById('leaderboard').innerHTML=html||'<p style="text-align:center;color:#aaa;padding:20px;">No players yet!</p>';});}
+function renderBadges(){var u=getUser();if(!u)return;var html='';BADGES_DEF.forEach(function(b){var locked=!u.badges.includes(b.id);html+='<div class="badge-item '+(locked?'locked':'')+'" title="'+b.name+'"><span class="badge-icon">'+b.icon+'</span><div class="badge-name">'+b.name+'</div></div>';});document.getElementById('badgesGrid').innerHTML=html;}
+function awardBadge(id){var u=getUser();if(!u||u.badges.includes(id))return;u.badges.push(id);var b=BADGES_DEF.find(function(x){return x.id===id;});if(b){toast('New Badge: '+b.name,b.icon);confetti();playSound('badge');}dbSave(u);updateHomeUI();}
+function addXP(amount,subject){var u=getUser();if(!u)return;u.xp+=amount;u.gamesPlayed++;if(subject==='math')u.mathXP+=amount;if(subject==='english')u.englishXP+=amount;if(subject==='science')u.scienceXP+=amount;if(u.gamesPlayed===1)awardBadge('first_game');if(u.gamesPlayed>=5)awardBadge('quiz_star');if(u.mathXP>=100)awardBadge('math_master');if(u.englishXP>=80)awardBadge('word_wizard');if(u.scienceXP>=80)awardBadge('science_nerd');if(u.streak>=3)awardBadge('streak_3');if(u.streak>=7)awardBadge('streak_7');dbSave(u);floatXP(amount);updateHomeUI();}
+
+// ===== PROFILE =====
+function openProfile(){var u=getUser();if(!u)return;var name=u.displayName||u.username;document.getElementById('profAv').textContent=name[0].toUpperCase();document.getElementById('profAv').style.background=u.avatarColor||'linear-gradient(135deg,var(--primary),var(--purple))';document.getElementById('profDn').textContent=name;document.getElementById('profUn').textContent='@'+u.username;document.getElementById('profJn').textContent='Joined '+new Date(u.createdAt||Date.now()).toLocaleDateString('en-US',{month:'long',year:'numeric'});document.getElementById('profXP').textContent=u.xp;document.getElementById('profGm').textContent=u.gamesPlayed;document.getElementById('profAc').textContent=u.total>0?Math.round(u.correct/u.total*100)+'%':'100%';document.getElementById('profSt').textContent=u.streak;var html='';BADGES_DEF.forEach(function(b){var locked=!u.badges.includes(b.id);html+='<div class="pbd'+(locked?' locked':'')+'"><span class="badge-icon" style="font-size:22px;">'+b.icon+'</span><div class="badge-name" style="font-size:9px;font-weight:800;color:var(--text);">'+b.name+'</div></div>';});document.getElementById('profBg').innerHTML=html;document.getElementById('profOv').classList.add('active');}
+function closeProfile(){document.getElementById('profOv').classList.remove('active');}
+function doChangePw(){var u=getUser();if(!u)return;var cur=document.getElementById('cpwCur').value;var nw=document.getElementById('cpwNew').value;var con=document.getElementById('cpwCon').value;if(cur!==u.pass){showAlert('cpwAlert','❌ Current password is incorrect.');return;}if(nw.length<6){showAlert('cpwAlert','❌ New password must be 6+ characters.');return;}if(nw!==con){showAlert('cpwAlert','❌ Passwords do not match!');return;}u.pass=nw;dbSave(u);document.getElementById('cpwCur').value='';document.getElementById('cpwNew').value='';document.getElementById('cpwCon').value='';showAlert('cpwAlert','✅ Password updated successfully!','aok');toast('Password changed! 🔑');}
+
+// ===== LEVEL & DARK MODE & SOUND =====
+function getLevel(xp){if(xp>=1000)return{lv:5,name:'Legend',icon:'👑',color:'linear-gradient(135deg,#FFD700,#FF9F43)'};if(xp>=500)return{lv:4,name:'Champion',icon:'🏆',color:'linear-gradient(135deg,#FF6584,#f5576c)'};if(xp>=250)return{lv:3,name:'Scholar',icon:'🎓',color:'linear-gradient(135deg,#4FC3F7,#0984e3)'};if(xp>=100)return{lv:2,name:'Explorer',icon:'🧭',color:'linear-gradient(135deg,#43E97B,#38f9d7)'};return{lv:1,name:'Rookie',icon:'⭐',color:'linear-gradient(135deg,#6C63FF,#764ba2)'};}function updateLevelUI(){var u=getUser();if(!u)return;var lv=getLevel(u.xp);var lvEl=document.getElementById('navLv');var rkEl=document.getElementById('rankTag');if(lvEl){lvEl.textContent=lv.icon+' '+lv.name;lvEl.style.background=lv.color;}if(rkEl){rkEl.textContent=lv.icon+' '+lv.name+' — Lvl '+lv.lv;}}
+function initDarkMode(){if(localStorage.getItem('lq_dark')==='1')document.documentElement.classList.add('dark');updateSwUI();}
+function toggleDark(){var d=document.documentElement.classList.contains('dark');d?document.documentElement.classList.remove('dark'):document.documentElement.classList.add('dark');localStorage.setItem('lq_dark',d?'0':'1');updateSwUI();}
+var SOUND_ON=localStorage.getItem('lq_sound')!=='0';
+function toggleSound(){SOUND_ON=!SOUND_ON;localStorage.setItem('lq_sound',SOUND_ON?'1':'0');updateSwUI();}
+function updateSwUI(){var d=document.documentElement.classList.contains('dark');var ds=document.getElementById('darkSw');var ss=document.getElementById('soundSw');if(ds)ds.classList.toggle('on',d);if(ss)ss.classList.toggle('on',SOUND_ON);}
+function playSound(type){if(!SOUND_ON)return;try{var ctx=new(window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);if(type==='correct'){o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);}else if(type==='wrong'){o.frequency.value=200;o.type='sawtooth';g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.3);}else{o.frequency.value=1047;o.type='sine';g.gain.setValueAtTime(.1,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.6);}o.start();o.stop(ctx.currentTime+.7);}catch(e){}}
+function floatXP(amount){var el=document.createElement('div');el.className='xp-float';el.textContent='+'+amount+' XP!';el.style.left=(Math.random()*30+35)+'%';el.style.top='55%';document.body.appendChild(el);setTimeout(function(){el.remove();},1500);}
+function openSettings(){updateSwUI();document.getElementById('setOv').classList.add('active');}
+function closeSettings(){document.getElementById('setOv').classList.remove('active');}
+
+// ===== APP INIT =====
+function initApp(){var ov=document.getElementById('ldOv');var DEMOS=[{username:'alex',displayName:'Alex',pass:'123',avatarColor:'linear-gradient(135deg,#6C63FF,#764ba2)',xp:0,gamesPlayed:0,correct:0,total:0,streak:3,mathXP:0,englishXP:0,scienceXP:0,badges:[],createdAt:'2024-01-01T00:00:00Z',lastLogin:'2024-01-01T00:00:00Z'},{username:'mia',displayName:'Mia',pass:'123',avatarColor:'linear-gradient(135deg,#FF6584,#f5576c)',xp:120,gamesPlayed:5,correct:18,total:20,streak:5,mathXP:60,englishXP:40,scienceXP:20,badges:['first_game','quiz_star'],createdAt:'2024-01-01T00:00:00Z',lastLogin:'2024-01-01T00:00:00Z'},{username:'sam',displayName:'Sam',pass:'123',avatarColor:'linear-gradient(135deg,#43E97B,#38f9d7)',xp:85,gamesPlayed:3,correct:12,total:15,streak:2,mathXP:50,englishXP:20,scienceXP:15,badges:['first_game'],createdAt:'2024-01-01T00:00:00Z',lastLogin:'2024-01-01T00:00:00Z'},{username:'zara',displayName:'Zara',pass:'123',avatarColor:'linear-gradient(135deg,#a29bfe,#6c5ce7)',xp:200,gamesPlayed:8,correct:40,total:45,streak:7,mathXP:80,englishXP:70,scienceXP:50,badges:['first_game','quiz_star','math_master'],createdAt:'2024-01-01T00:00:00Z',lastLogin:'2024-01-01T00:00:00Z'}];initDB().then(function(){return Promise.all(DEMOS.map(function(d){return dbGet(d.username).then(function(ex){if(!ex)return dbSave(d);});}));}).then(function(){var saved=sessionStorage.getItem('lq_user');if(saved){return dbGet(saved).then(function(u){ov.classList.add('hidden');setTimeout(function(){ov.style.display='none';},650);if(u){appState.currentUser=saved;appState.currentUserData=u;showPage('homePage');updateHomeUI();}else{sessionStorage.removeItem('lq_user');showPage('authPage');}});}else{ov.classList.add('hidden');setTimeout(function(){ov.style.display='none';},650);showPage('authPage');}}).catch(function(){ov.classList.add('hidden');setTimeout(function(){ov.style.display='none';},650);showPage('authPage');});}
+initDarkMode();initApp();
+
+// ===== SUBJECT PAGE =====
+var SUBJECT_GAMES={
+  math:[
+    {id:'mathQuiz',emoji:'🔢',name:'Math Blaster',desc:'10 multiple choice math questions',stars:'★★★★★'},
+    {id:'mathSpeed',emoji:'⚡',name:'Speed Math',desc:'Answer fast before time runs out!',stars:'★★★★★'},
+    {id:'mathChallenge',emoji:'👑',name:'Math Boss',desc:'Use numpad to type your answers',stars:'★★★★★'},
+    {id:'memoryMatch',emoji:'🧠',name:'Memory Match',desc:'Flip & match number pairs',stars:'★★★★☆'}
+  ],
+  english:[
+    {id:'wordHangman',emoji:'🔤',name:'Word Hunter',desc:'Guess the mystery word letter by letter',stars:'★★★★★'},
+    {id:'spellingBee',emoji:'🐝',name:'Spelling Bee',desc:'Fill in the missing vowels',stars:'★★★★★'},
+    {id:'vocabQuiz',emoji:'📖',name:'Vocab Quest',desc:'Learn new words through fun quiz',stars:'★★★★☆'}
+  ],
+  science:[
+    {id:'scienceQuiz',emoji:'🦁',name:'Animal Kingdom',desc:'Fun science & animal facts quiz',stars:'★★★★☆'},
+    {id:'scienceMatch',emoji:'🌿',name:'Science Match',desc:'Match science facts to answers',stars:'★★★☆☆'},
+    {id:'memoryMatch',emoji:'🧠',name:'Memory Match',desc:'Match science emoji pairs',stars:'★★★★☆'}
+  ]
+};
+
+function openSubject(subject){
+  var colors={math:'linear-gradient(135deg,#667eea,#764ba2)',english:'linear-gradient(135deg,#f093fb,#f5576c)',science:'linear-gradient(135deg,#43e97b,#38f9d7)'};
+  var icons={math:'🔢 Mathematics',english:'📖 English',science:'🔬 Science'};
+  document.getElementById('subjectHeader').style.background=colors[subject];
+  document.getElementById('subjectHeader').innerHTML='<h2>'+icons[subject]+'</h2>';
+  var html='';
+  SUBJECT_GAMES[subject].forEach(function(g){
+    html+='<div class="subject-game-card" onclick="launchGame(\''+g.id+'\')"><div class="g-icon">'+g.emoji+'</div><div class="g-info"><h3>'+g.name+'</h3><p>'+g.desc+'</p><div class="stars">'+g.stars+'</div></div></div>';
+  });
+  document.getElementById('subjectGames').innerHTML=html;
+  showPage('subjectPage');
+  document.getElementById('subNavXP').textContent=getUser().xp;
+}
+
+// ===== MODAL =====
+function openModal(html){document.getElementById('gameContent').innerHTML=html;document.getElementById('gameModal').classList.add('active');}
+function closeModal(){document.getElementById('gameModal').classList.remove('active');if(appState.gameTimer)clearInterval(appState.gameTimer);updateHomeUI();}
+
+// ===== LAUNCH GAME =====
+function launchGame(id){
+  appState.currentGame=id;appState.gameScore=0;appState.gameLives=3;
+  if(id==='mathQuiz')startMathQuiz();
+  else if(id==='scienceQuiz')startScienceQuiz();
+  else if(id==='memoryMatch')startMemoryMatch();
+  else if(id==='wordHangman')startWordHangman();
+  else if(id==='mathSpeed')startMathSpeed();
+  else if(id==='spellingBee')startSpellingBee();
+  else if(id==='scienceMatch')startScienceMatch();
+  else if(id==='mathChallenge')startMathChallenge();
+  else if(id==='vocabQuiz')startVocabQuiz();
+}
+
+// ===== GAME 1: MATH QUIZ =====
+var mqState={questions:[],current:0,score:0};
+function startMathQuiz(){mqState={questions:shuf(MATH_QUESTIONS).slice(0,8),current:0,score:0};appState.gameLives=3;showMQ();}
+function showMQ(){
+  var q=mqState.questions[mqState.current],total=mqState.questions.length,pct=(mqState.current/total)*100;
+  openModal('<div class="modal-title">🔢 Math Blaster!</div><div class="modal-subtitle">Question '+(mqState.current+1)+' of '+total+'</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+mqState.score+'</span></div><div class="hud-lives">'+'❤️'.repeat(appState.gameLives)+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="question-box"><span class="question-emoji">'+q.emoji+'</span><div class="question-text">'+q.q+'</div></div><div class="options-grid">'+q.opts.map(function(o,i){return '<button class="option-btn" onclick="ansMQ('+i+')"><div class="option-letter">'+'ABCD'[i]+'</div>'+o+'</button>';}).join('')+'</div>');
+}
+function ansMQ(idx){
+  var q=mqState.questions[mqState.current];
+  document.querySelectorAll('.option-btn').forEach(function(b){b.disabled=true;});
+  if(idx===q.ans){document.querySelectorAll('.option-btn')[idx].classList.add('correct');mqState.score+=10;getUser().correct++;toast('+10 XP! Correct!','✅');}
+  else{document.querySelectorAll('.option-btn')[idx].classList.add('wrong');document.querySelectorAll('.option-btn')[q.ans].classList.add('correct');appState.gameLives--;toast('Wrong! Answer: '+q.opts[q.ans],'❌');}
+  getUser().total++;
+  setTimeout(function(){mqState.current++;if(mqState.current<mqState.questions.length&&appState.gameLives>0)showMQ();else showResult(mqState.score,'math','Math Blaster');},1200);
+}
+
+// ===== GAME 2: SCIENCE QUIZ =====
+var sqState={questions:[],current:0,score:0};
+function startScienceQuiz(){sqState={questions:shuf(SCIENCE_QUESTIONS).slice(0,8),current:0,score:0};appState.gameLives=3;showSQ();}
+function showSQ(){
+  var q=sqState.questions[sqState.current],total=sqState.questions.length,pct=(sqState.current/total)*100;
+  openModal('<div class="modal-title">🔬 Animal Kingdom!</div><div class="modal-subtitle">Question '+(sqState.current+1)+' of '+total+'</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+sqState.score+'</span></div><div class="hud-lives">'+'❤️'.repeat(appState.gameLives)+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="question-box"><span class="question-emoji">'+q.emoji+'</span><div class="question-text">'+q.q+'</div></div><div class="options-grid">'+q.opts.map(function(o,i){return '<button class="option-btn" onclick="ansSQ('+i+')"><div class="option-letter">'+'ABCD'[i]+'</div>'+o+'</button>';}).join('')+'</div>');
+}
+function ansSQ(idx){
+  var q=sqState.questions[sqState.current];
+  document.querySelectorAll('.option-btn').forEach(function(b){b.disabled=true;});
+  if(idx===q.ans){document.querySelectorAll('.option-btn')[idx].classList.add('correct');sqState.score+=10;getUser().correct++;toast('+10 XP! Correct!','✅');}
+  else{document.querySelectorAll('.option-btn')[idx].classList.add('wrong');document.querySelectorAll('.option-btn')[q.ans].classList.add('correct');appState.gameLives--;toast('Wrong! Answer: '+q.opts[q.ans],'❌');}
+  getUser().total++;
+  setTimeout(function(){sqState.current++;if(sqState.current<sqState.questions.length&&appState.gameLives>0)showSQ();else showResult(sqState.score,'science','Animal Kingdom');},1200);
+}
+
+// ===== GAME 3: MEMORY MATCH =====
+var memS={cards:[],flipped:[],matched:[],matchedCards:[],flippedCards:[],moves:0,score:0,lock:false};
+function startMemoryMatch(){
+  var emojis=shuf(MEMORY_EMOJIS).slice(0,8);
+  var pairs=shuf(emojis.concat(emojis));
+  memS={cards:pairs,flipped:[],matched:[],matchedCards:new Array(16).fill(false),flippedCards:new Array(16).fill(false),moves:0,score:0,lock:false,matchCount:0};
+  renderMem();
+}
+function renderMem(){
+  var html='<div class="modal-title">🧠 Memory Master!</div><div class="modal-subtitle">Match all the pairs! Pairs found: '+memS.matchCount+'/8</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+memS.score+'</span></div><div>👆 Moves: <b>'+memS.moves+'</b></div></div><div class="memory-grid" style="grid-template-columns:repeat(4,1fr)" id="memGrid">';
+  for(var i=0;i<memS.cards.length;i++){
+    var isFlipped=memS.flippedCards[i]||memS.matchedCards[i];
+    html+='<div class="memory-card'+(isFlipped?' flipped':'')+(memS.matchedCards[i]?' matched':'')+'" id="mc'+i+'" onclick="flipMem('+i+')" style="height:80px"><div class="memory-inner"><div class="memory-front">?</div><div class="memory-back">'+memS.cards[i]+'</div></div></div>';
+  }
+  html+='</div>';
+  openModal(html);
+}
+function flipMem(idx){
+  if(memS.lock||memS.flippedCards[idx]||memS.matchedCards[idx])return;
+  var card=document.getElementById('mc'+idx);
+  if(card)card.classList.add('flipped');
+  memS.flippedCards[idx]=true;
+  memS.flipped.push(idx);
+  if(memS.flipped.length===2){
+    memS.lock=true;memS.moves++;
+    var a=memS.flipped[0],b=memS.flipped[1];
+    if(memS.cards[a]===memS.cards[b]){
+      setTimeout(function(){
+        memS.matchedCards[a]=true;memS.matchedCards[b]=true;
+        memS.matchCount++;memS.score+=15;memS.flipped=[];memS.lock=false;
+        toast('Match! +15 XP','🧠');
+        var hScore=document.querySelector('.hud-score');
+        if(hScore)hScore.textContent=memS.score;
+        if(memS.matchCount===8){setTimeout(function(){awardBadge('memory_pro');showResult(memS.score,'math','Memory Master');},600);}
+        else renderMem();
+      },500);
+    } else {
+      setTimeout(function(){
+        var ca=document.getElementById('mc'+a),cb=document.getElementById('mc'+b);
+        if(ca)ca.classList.remove('flipped');if(cb)cb.classList.remove('flipped');
+        memS.flippedCards[a]=false;memS.flippedCards[b]=false;
+        memS.flipped=[];memS.lock=false;
+      },900);
+    }
+  }
+}
+
+// ===== GAME 4: WORD HANGMAN =====
+var hangS={word:'',hint:'',guessed:[],wrong:0,emoji:'',score:0};
+function startWordHangman(){
+  var w=shuf(ENGLISH_VOCAB)[0];
+  hangS={word:w.word,hint:w.hint,guessed:[],wrong:0,emoji:w.emoji,score:0};
+  renderHang();
+}
+function renderHang(){
+  var display=hangS.word.split('').map(function(l){return hangS.guessed.includes(l)?l:'_';}).join(' ');
+  var livesLeft=6-hangS.wrong;
+  var pct=(hangS.guessed.filter(function(g){return hangS.word.includes(g);}).length/new Set(hangS.word.split('')).size)*100;
+  var alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  var html='<div class="modal-title">🔤 Word Hunter!</div><div class="modal-subtitle">💡 Hint: '+hangS.hint+'</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+hangS.score+'</span></div><div class="hud-lives">'+'❤️'.repeat(livesLeft)+'🖤'.repeat(hangS.wrong)+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="question-box" style="padding:16px"><div style="font-size:48px">'+hangS.emoji+'</div><div style="font-family:Fredoka One,cursive;font-size:36px;letter-spacing:12px;color:var(--primary);margin-top:8px">'+display+'</div><div style="font-size:13px;color:#888;margin-top:8px;font-weight:700">'+hangS.word.length+' letters</div></div><div class="keyboard">'+alpha.map(function(l){var isG=hangS.guessed.includes(l);var isC=isG&&hangS.word.includes(l);var isW=isG&&!hangS.word.includes(l);return '<button class="key-btn '+(isC?'correct-key':isW?'wrong-key':'')+'" onclick="guessL(\''+l+'\')"'+(isG?' disabled':'')+'>'+l+'</button>';}).join('')+'</div>';
+  openModal(html);
+}
+function guessL(l){
+  hangS.guessed.push(l);
+  if(!hangS.word.includes(l)){
+    hangS.wrong++;
+    if(hangS.wrong>=6){renderHang();setTimeout(function(){showResult(hangS.score,'english','Word Hunter');},500);return;}
+  } else {
+    hangS.score+=10;toast('+10! Great guess!','✅');getUser().correct++;
+    var allG=[...new Set(hangS.word.split(''))].every(function(c){return hangS.guessed.includes(c);});
+    if(allG){hangS.score+=30;awardBadge('word_wizard');renderHang();setTimeout(function(){showResult(hangS.score,'english','Word Hunter');},600);return;}
+  }
+  getUser().total++;renderHang();
+}
+
+// ===== GAME 5: SPEED MATH =====
+var speedS={score:0,timeLeft:30,problem:null};
+function startMathSpeed(){
+  speedS={score:0,timeLeft:30,problem:null};
+  if(appState.gameTimer)clearInterval(appState.gameTimer);
+  newSpeed();
+  appState.gameTimer=setInterval(function(){
+    speedS.timeLeft--;
+    var el=document.getElementById('speedTimer');
+    if(el)el.textContent='⏱️ '+speedS.timeLeft+'s';
+    if(speedS.timeLeft<=0){clearInterval(appState.gameTimer);awardBadge('speedster');showResult(speedS.score,'math','Speed Math');}
+  },1000);
+}
+function newSpeed(){
+  var ops=['+','-','×'];var op=ops[Math.floor(Math.random()*3)];
+  var a,b,ans;
+  if(op==='+'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;ans=a+b;}
+  else if(op==='-'){a=Math.floor(Math.random()*20)+10;b=Math.floor(Math.random()*10)+1;ans=a-b;}
+  else{a=Math.floor(Math.random()*10)+1;b=Math.floor(Math.random()*10)+1;ans=a*b;}
+  var wrongs=[ans+shuf([1,2,3,4,5])[0],ans-shuf([1,2,3])[0],ans+shuf([6,7,8])[0]].filter(function(x){return x>0&&x!==ans;});
+  var opts=shuf([ans].concat(wrongs.slice(0,3)));
+  if(!opts.includes(ans))opts[0]=ans;
+  speedS.problem={eq:a+' '+op+' '+b+' = ?',ans:ans,opts:opts};
+  var html='<div class="modal-title">⚡ Speed Math!</div><div class="modal-subtitle">Answer fast — beat the clock!</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+speedS.score+'</span></div><div id="speedTimer" class="hud-timer">⏱️ '+speedS.timeLeft+'s</div></div><div class="math-problem"><div class="math-equation">'+speedS.problem.eq+'</div></div><div class="options-grid">'+speedS.problem.opts.map(function(o,i){return '<button class="option-btn" onclick="ansSpeed('+o+','+ans+')"><div class="option-letter">'+'ABCD'[i]+'</div>'+o+'</button>';}).join('')+'</div>';
+  openModal(html);
+}
+function ansSpeed(chosen,ans){
+  if(chosen===ans){speedS.score+=10;toast('+10! Lightning fast!','⚡');}
+  else toast('Wrong! Keep going!','❌');
+  if(speedS.timeLeft>0)newSpeed();
+}
+
+// ===== GAME 6: SPELLING BEE =====
+var spellS={words:[],current:0,score:0};
+function startSpellingBee(){spellS={words:shuf(ENGLISH_VOCAB).slice(0,6),current:0,score:0};showSpell();}
+function showSpell(){
+  var w=spellS.words[spellS.current],total=spellS.words.length,pct=(spellS.current/total)*100;
+  var masked=w.word.split('').map(function(l){return 'AEIOU'.includes(l)?'_':l;}).join(' ');
+  var html='<div class="modal-title">🐝 Spelling Bee!</div><div class="modal-subtitle">Type the complete word!</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+spellS.score+'</span></div><div>'+(spellS.current+1)+' / '+total+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="question-box"><div style="font-size:56px">'+w.emoji+'</div><div style="font-size:14px;color:#888;font-weight:700;margin:8px 0">💡 '+w.hint+'</div><div style="font-family:Fredoka One,cursive;font-size:32px;letter-spacing:10px;color:var(--primary)">'+masked+'</div><div style="font-size:13px;color:#aaa;margin-top:6px">fill in the missing vowels!</div></div><div style="display:flex;gap:10px;margin-bottom:16px"><input class="fill-blank-input" id="spellInp" placeholder="Type the full word..." onkeydown="if(event.key===\'Enter\')checkSpell()"/><button class="btn-primary" style="padding:14px 20px;font-size:16px;flex-shrink:0" onclick="checkSpell()">✓ Check</button></div><div class="keyboard">ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function(l){return '<button class="key-btn" onclick="addSpKey(\''+l+'\')">'+l+'</button>';}).join('')+'<button class="key-btn" style="width:auto;padding:0 14px;background:#FFE4E4;color:#E53E3E" onclick="delSpKey()">⌫ DEL</button></div>';
+  openModal(html);
+  setTimeout(function(){var i=document.getElementById('spellInp');if(i)i.focus();},200);
+}
+function addSpKey(l){var i=document.getElementById('spellInp');if(i)i.value=(i.value+l).toUpperCase();}
+function delSpKey(){var i=document.getElementById('spellInp');if(i)i.value=i.value.slice(0,-1);}
+function checkSpell(){
+  var input=(document.getElementById('spellInp').value||'').trim().toUpperCase();
+  var correct=spellS.words[spellS.current].word;
+  if(input===correct){spellS.score+=20;toast('+20 XP! Perfect Spelling!','🐝');getUser().correct++;}
+  else toast('Oops! The word was: '+correct,'❌');
+  getUser().total++;spellS.current++;
+  setTimeout(function(){if(spellS.current<spellS.words.length)showSpell();else{awardBadge('spelling_bee');showResult(spellS.score,'english','Spelling Bee');}},1000);
+}
+
+// ===== GAME 7: SCIENCE MATCH =====
+var smState={items:[],selLeft:null,selRight:null,matched:[],score:0,rightOrder:[]};
+function startScienceMatch(){
+  smState={items:shuf(SCIENCE_MATCH_DATA),selLeft:null,selRight:null,matched:[],score:0,rightOrder:[]};
+  smState.rightOrder=shuf(smState.items.map(function(x,i){return i;}));
+  renderSciMatch();
+}
+function renderSciMatch(){
+  var items=smState.items,matched=smState.matched,ro=smState.rightOrder;
+  var html='<div class="modal-title">🌿 Science Match!</div><div class="modal-subtitle">Match each item to its description!</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+smState.score+'</span></div><div>✅ '+matched.length+'/'+items.length+' matched</div></div><div class="match-columns"><div><h3>🔍 Item</h3>';
+  items.forEach(function(item,i){
+    var isM=matched.includes(i);
+    html+='<div class="match-item'+(isM?' matched-green':'')+(smState.selLeft===i?' selected':'')+'" id="ml'+i+'" onclick="'+(isM?'':'selML('+i+')')+'">'+item.left+'</div>';
+  });
+  html+='</div><div><h3>📝 Description</h3>';
+  ro.forEach(function(origIdx){
+    var item=items[origIdx],isM=matched.includes(origIdx);
+    html+='<div class="match-item'+(isM?' matched-green':'')+(smState.selRight===origIdx?' selected':'')+'" id="mr'+origIdx+'" onclick="'+(isM?'':'selMR('+origIdx+')')+'">'+item.right+'</div>';
+  });
+  html+='</div></div>';
+  openModal(html);
+}
+function selML(i){smState.selLeft=i;renderSciMatch();chkSciM();}
+function selMR(i){smState.selRight=i;renderSciMatch();chkSciM();}
+function chkSciM(){
+  if(smState.selLeft!==null&&smState.selRight!==null){
+    var l=smState.selLeft,r=smState.selRight;
+    if(l===r){smState.matched.push(l);smState.score+=15;toast('+15 XP! Match!','🌿');getUser().correct++;}
+    else{toast('Not a match! Try again','❌');}
+    getUser().total++;smState.selLeft=null;smState.selRight=null;
+    setTimeout(function(){
+      if(smState.matched.length===smState.items.length)showResult(smState.score,'science','Science Match');
+      else renderSciMatch();
+    },600);
+  }
+}
+
+// ===== GAME 8: MATH BOSS (NUMPAD) =====
+var mbState={questions:[],current:0,score:0,input:''};
+function startMathChallenge(){
+  var probs=[];
+  for(var i=0;i<8;i++){
+    var type=Math.floor(Math.random()*3),a,b,ans,sym;
+    if(type===0){a=Math.floor(Math.random()*50)+10;b=Math.floor(Math.random()*50)+10;ans=a+b;sym='+';}
+    else if(type===1){a=Math.floor(Math.random()*40)+20;b=Math.floor(Math.random()*20)+1;ans=a-b;sym='-';}
+    else{a=Math.floor(Math.random()*12)+1;b=Math.floor(Math.random()*12)+1;ans=a*b;sym='×';}
+    probs.push({eq:a+' '+sym+' '+b,ans:ans});
+  }
+  mbState={questions:probs,current:0,score:0,input:''};appState.gameLives=3;
+  showMB();
+}
+function showMB(){
+  var q=mbState.questions[mbState.current],total=mbState.questions.length,pct=(mbState.current/total)*100;
+  var html='<div class="modal-title">👑 Math Boss!</div><div class="modal-subtitle">Type the answer using the numpad!</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+mbState.score+'</span></div><div>'+(mbState.current+1)+' / '+total+'</div><div class="hud-lives">'+'❤️'.repeat(appState.gameLives)+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="math-problem"><div class="math-equation">'+q.eq+' = ?</div></div><div style="display:flex;gap:10px;margin-bottom:16px"><input class="math-input" id="mbInput" placeholder="?" readonly value="'+mbState.input+'"/></div><div class="numpad"><button class="num-btn" onclick="nbp(7)">7</button><button class="num-btn" onclick="nbp(8)">8</button><button class="num-btn" onclick="nbp(9)">9</button><button class="num-btn" onclick="nbp(4)">4</button><button class="num-btn" onclick="nbp(5)">5</button><button class="num-btn" onclick="nbp(6)">6</button><button class="num-btn" onclick="nbp(1)">1</button><button class="num-btn" onclick="nbp(2)">2</button><button class="num-btn" onclick="nbp(3)">3</button><button class="num-btn clear" onclick="nbc()">⌫</button><button class="num-btn" onclick="nbp(0)">0</button><button class="num-btn enter" onclick="nbe()">✓ Enter</button></div>';
+  openModal(html);
+}
+function nbp(n){mbState.input+=n;var i=document.getElementById('mbInput');if(i)i.value=mbState.input;}
+function nbc(){mbState.input=mbState.input.slice(0,-1);var i=document.getElementById('mbInput');if(i)i.value=mbState.input;}
+function nbe(){
+  var q=mbState.questions[mbState.current],ua=parseInt(mbState.input);mbState.input='';
+  if(ua===q.ans){mbState.score+=15;toast('+15 XP! Brilliant!','👑');getUser().correct++;}
+  else{appState.gameLives--;toast('Answer was '+q.ans+'! Keep going!','❌');}
+  getUser().total++;mbState.current++;
+  setTimeout(function(){
+    if(mbState.current<mbState.questions.length&&appState.gameLives>0)showMB();
+    else{awardBadge('math_master');showResult(mbState.score,'math','Math Boss');}
+  },800);
+}
+
+// ===== GAME 9: VOCAB QUIZ =====
+var vqState={words:[],current:0,score:0};
+function startVocabQuiz(){
+  var qs=shuf(ENGLISH_VOCAB).slice(0,6).map(function(w){
+    var wrongs=shuf(ENGLISH_VOCAB.filter(function(x){return x.word!==w.word;})).slice(0,3).map(function(x){return x.hint;});
+    var opts=shuf([w.hint].concat(wrongs));
+    return {q:'What does "'+w.word+'" mean?',emoji:w.emoji,opts:opts,ans:opts.indexOf(w.hint)};
+  });
+  vqState={words:qs,current:0,score:0};appState.gameLives=3;showVQ();
+}
+function showVQ(){
+  var q=vqState.words[vqState.current],total=vqState.words.length,pct=(vqState.current/total)*100;
+  var html='<div class="modal-title">📖 Vocab Quest!</div><div class="modal-subtitle">Question '+(vqState.current+1)+' of '+total+'</div><div class="score-hud"><div>🎯 Score: <span class="hud-score">'+vqState.score+'</span></div><div class="hud-lives">'+'❤️'.repeat(appState.gameLives)+'</div></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div><div class="question-box"><span class="question-emoji">'+q.emoji+'</span><div class="question-text">'+q.q+'</div></div><div class="options-grid">'+q.opts.map(function(o,i){return '<button class="option-btn" onclick="ansVQ('+i+')"><div class="option-letter">'+'ABCD'[i]+'</div>'+o+'</button>';}).join('')+'</div>';
+  openModal(html);
+}
+function ansVQ(idx){
+  var q=vqState.words[vqState.current];
+  document.querySelectorAll('.option-btn').forEach(function(b){b.disabled=true;});
+  if(idx===q.ans){document.querySelectorAll('.option-btn')[idx].classList.add('correct');vqState.score+=10;getUser().correct++;toast('+10 XP! Smart!','📖');}
+  else{document.querySelectorAll('.option-btn')[idx].classList.add('wrong');if(document.querySelectorAll('.option-btn')[q.ans])document.querySelectorAll('.option-btn')[q.ans].classList.add('correct');appState.gameLives--;toast('Oops! Check the correct answer!','❌');}
+  getUser().total++;
+  setTimeout(function(){vqState.current++;if(vqState.current<vqState.words.length&&appState.gameLives>0)showVQ();else showResult(vqState.score,'english','Vocab Quest');},1200);
+}
+
+// ===== RESULT SCREEN =====
+function showResult(score,subject,gameName){
+  if(appState.gameTimer)clearInterval(appState.gameTimer);
+  addXP(score,subject);
+  var stars=score>=80?'⭐⭐⭐':score>=50?'⭐⭐':score>0?'⭐':'';
+  var emoji=score>=80?'🏆':score>=50?'🎉':score>=20?'👍':'😊';
+  var msg=score>=80?'AMAZING! You\'re a champion!':score>=50?'Great job! Keep it up!':score>=20?'Good effort! Try again!':'Keep practicing, champ!';
+  if(score>=80)confetti();
+  if(score>=100)awardBadge('perfect');
+  if(score>=80)awardBadge('champion');
+  var html='<div class="result-screen"><span class="result-emoji">'+emoji+'</span><div class="result-title">'+msg+'</div><div class="result-stars">'+stars+'</div><div class="result-score">'+score+'</div><div class="result-label">Points in '+gameName+'</div><div class="xp-gained">⭐ +'+score+' XP Added!</div><br><button class="btn-primary" onclick="launchGame(appState.currentGame)">🔄 Play Again</button><button class="btn-secondary" onclick="closeModal()">🏠 Home</button></div>';
+  openModal(html);
+}
+
+// ===== EVENTS =====
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeModal();closeProfile();}});
+document.getElementById('gameModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+
+<!-- PROFILE MODAL -->
+<div class="prof-ov" id="profOv">
+  <div class="prof-box">
+    <div class="prof-head">
+      <button class="prof-cls" onclick="closeProfile()">✕</button>
+      <div class="prof-av" id="profAv">A</div>
+      <div class="prof-dn" id="profDn">Player</div>
+      <div class="prof-un" id="profUn">@username</div>
+      <div class="prof-jn" id="profJn">Joined today</div>
+    </div>
+    <div class="prof-body">
+      <div class="prof-stats">
+        <div class="prof-stat"><div class="prof-sv" id="profXP">0</div><div class="prof-sl">Total XP ⭐</div></div>
+        <div class="prof-stat"><div class="prof-sv" id="profGm">0</div><div class="prof-sl">Games 🎮</div></div>
+        <div class="prof-stat"><div class="prof-sv" id="profAc">100%</div><div class="prof-sl">Accuracy 🎯</div></div>
+        <div class="prof-stat"><div class="prof-sv" id="profSt">1</div><div class="prof-sl">Streak 🔥</div></div>
+      </div>
+      <h3 style="font-family:'Fredoka One',cursive;font-size:18px;margin-bottom:12px;color:var(--text);">🎖️ Badges</h3>
+      <div class="prof-bg" id="profBg"></div>
+      <div class="cpw-sec">
+        <h3>🔑 Change Password</h3>
+        <input class="cpw-inp" type="password" id="cpwCur" placeholder="Current password..."/>
+        <input class="cpw-inp" type="password" id="cpwNew" placeholder="New password (min 6)..."/>
+        <input class="cpw-inp" type="password" id="cpwCon" placeholder="Confirm new password..."/>
+        <div class="form-alert" id="cpwAlert"></div>
+        <button class="cpw-btn" onclick="doChangePw()">🔑 Update Password</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- SETTINGS MODAL -->
+<div class="set-ov" id="setOv">
+  <div class="set-box">
+    <div class="set-ttl">⚙️ Settings</div>
+    <div class="set-row">
+      <div class="set-lbl">🌙 Dark Mode</div>
+      <button class="sw" id="darkSw" onclick="toggleDark()"></button>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl">🔊 Sound Effects</div>
+      <button class="sw" id="soundSw" onclick="toggleSound()"></button>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl">👤 My Profile</div>
+      <button class="btn-secondary" style="padding:8px 18px;font-size:15px;margin:0;" onclick="closeSettings();openProfile()">Open</button>
+    </div>
+    <div class="set-row">
+      <div class="set-lbl">🚪 Log Out</div>
+      <button class="btn-secondary" style="padding:8px 18px;font-size:15px;margin:0;border-color:var(--secondary);color:var(--secondary);" onclick="closeSettings();doLogout()">Logout</button>
+    </div>
+    <br>
+    <button class="auth-btn" onclick="closeSettings()">✓ Done</button>
+  </div>
+</div>
+</body>
+</html>
